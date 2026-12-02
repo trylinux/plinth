@@ -1,13 +1,17 @@
 {% extends "base.html" %}
-{% block title %}airplane.museum — where every preserved aircraft is{% endblock %}
+{% block title %}{{ config.SITE_NAME }} — {{ config.SITE_TAGLINE or 'where every preserved aircraft is' }}{% endblock %}
 {% block head %}
+{% if config.SITE_DESCRIPTION %}
+<meta name="description" content="{{ config.SITE_DESCRIPTION }}">
+{% else %}
 <meta name="description" content="A register of {{ '{:,}'.format(stats.aircraft) }} preserved aircraft at {{ '{:,}'.format(stats.museums) }} museums, bases and memorials in {{ stats.countries }} countries, searchable by type, name and serial.">
+{% endif %}
 {% endblock %}
 
 {% block content %}
 <section class="home-hero">
   <div class="hero-copy">
-    <h1>Where every preserved aircraft <em>is.</em></h1>
+    <h1>{% if config.SITE_TAGLINE %}{{ config.SITE_TAGLINE }}{% else %}Where every preserved aircraft <em>is.</em>{% endif %}</h1>
     <p class="lede">
         <span class="num">{{ '{:,}'.format(stats.aircraft) }}</span> aircraft at
         <span class="num">{{ '{:,}'.format(stats.museums) }}</span> museums, bases and memorials in

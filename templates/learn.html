@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{% if q %}“{{ q }}” in Learn{% else %}Learn: aircraft histories{% endif %} — airplane.museum{% endblock %}
+{% block title %}{% if q %}“{{ q }}” in Learn{% else %}Learn: aircraft histories{% endif %} — {{ config.SITE_NAME }}{% endblock %}
 {% block head %}
 <meta name="description" content="Sourced histories of the aircraft in the register: how each type came about, how it served, and where the survivors are now.">
 {% endblock %}

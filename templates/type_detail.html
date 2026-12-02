@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Every surviving {{ t.designation }}{% if t.model_name %} {{ t.model_name }}{% endif %} — airplane.museum{% endblock %}
+{% block title %}Every surviving {{ t.designation }}{% if t.model_name %} {{ t.model_name }}{% endif %} — {{ config.SITE_NAME }}{% endblock %}
 {% block head %}
 <meta name="description" content="{{ rows | length }} preserved {{ t.designation }} airframes, with serials, names and where each one is displayed.">
 {% endblock %}

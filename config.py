@@ -12,10 +12,10 @@ _cfg = configparser.ConfigParser()
 _cfg.read(os.path.join(os.path.dirname(__file__), "web.config"))
 
 
-def _get(section, key, env_var, default):
+def _get(section, key, env_var, default, *, raw=False):
     """Read from web.config → env var → default."""
     try:
-        return _cfg.get(section, key)
+        return _cfg.get(section, key, raw=raw)
     except (configparser.NoSectionError, configparser.NoOptionError):
         return os.environ.get(env_var, default)
 
@@ -41,6 +41,11 @@ def isolation_options(uri):
 
 
 class Config:
+    # Treat branding as literal text so copy can contain percent signs.
+    SITE_NAME = _get("app", "site_name", "SITE_NAME", "", raw=True).strip() or "airplane.museum"
+    SITE_TAGLINE = _get("app", "site_tagline", "SITE_TAGLINE", "", raw=True).strip()
+    SITE_DESCRIPTION = _get("app", "site_description", "SITE_DESCRIPTION", "", raw=True).strip()
+
     OFFLINE_CATALOG_DIR = _get('app', 'offline_catalog_dir', 'OFFLINE_CATALOG_DIR',
                                os.path.join(os.path.dirname(__file__), 'instance', 'offline-catalog'))
     # Public map tiles; keep provider attribution visible when changing providers.
@@ -66,7 +71,7 @@ class Config:
     # PUBLIC_BASE_URL are all set; until then sign-up works as before.
     BREVO_API_KEY = _get("email", "brevo_api_key", "BREVO_API_KEY", "").strip()
     EMAIL_SENDER = _get("email", "sender_email", "EMAIL_SENDER", "").strip().lower()
-    EMAIL_SENDER_NAME = _get("email", "sender_name", "EMAIL_SENDER_NAME", "airplane.museum").strip()
+    EMAIL_SENDER_NAME = _get("email", "sender_name", "EMAIL_SENDER_NAME", SITE_NAME).strip()
     EMAIL_TIMEOUT = float(_get("email", "timeout", "EMAIL_TIMEOUT", "8"))
     EMAIL_VERIFY_MAX_AGE = int(_get("email", "verify_max_age", "EMAIL_VERIFY_MAX_AGE", str(24 * 60 * 60)))
     PASSWORD_RESET_MAX_AGE = int(_get("email", "reset_max_age", "PASSWORD_RESET_MAX_AGE", str(60 * 60)))

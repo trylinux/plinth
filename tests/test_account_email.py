@@ -49,6 +49,21 @@ def _waiting_user(db_session, username="waiting", email="waiting@example.com"):
     return user
 
 
+def test_account_emails_use_the_configured_site_name(app, client, captured_email, monkeypatch):
+    monkeypatch.setitem(app.config, "SITE_NAME", "Museum & Archive")
+
+    assert _register(client).status_code == 302
+    client.post("/forgot-password", data={"email": "pilot@example.com"})
+
+    assert [message["subject"] for message in captured_email] == [
+        "Confirm your email for Museum & Archive",
+        "Reset your Museum & Archive password",
+    ]
+    for message in captured_email:
+        assert "Museum &amp; Archive account" in message["html_content"]
+        assert "Museum & Archive account" in message["text_content"]
+
+
 # ── sign-up ──
 
 class TestRegistration:

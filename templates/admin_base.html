@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#141B24">
-    <title>{% block title %}airplane.museum — management{% endblock %}</title>
+    <title>{% block title %}{{ config.SITE_NAME }} — management{% endblock %}</title>
 
     <link rel="preload" href="{{ url_for('static', filename='fonts/barlow-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 
@@ -36,7 +36,7 @@
         <header class="topbar" aria-hidden="false">
             <a href="/" class="topbar-brand">
                 <i class="fa-solid fa-plane"></i>
-                <span>airplane.museum</span>
+                <span>{{ config.SITE_NAME }}</span>
             </a>
             <label for="sidebar-toggle" class="hamburger" aria-controls="sidebar" role="button" tabindex="0">
                 <i class="fa-solid fa-bars"></i>
@@ -50,7 +50,7 @@
         <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
             <a href="/" class="sidebar-brand">
                 <i class="fa-solid fa-plane"></i>
-                <span>airplane.museum</span>
+                <span>{{ config.SITE_NAME }}</span>
             </a>
 
             <nav class="sidebar-nav">
@@ -129,7 +129,7 @@
 
             <footer class="footer">
                 <div class="container">
-                    <p>airplane.museum &mdash; management</p>
+                    <p>{{ config.SITE_NAME }} &mdash; management</p>
                 </div>
             </footer>
         </div>

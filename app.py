@@ -482,17 +482,18 @@ def _duration_label(seconds):
 
 
 def _send_account_email(user, purpose):
+    site_name = current_app.config["SITE_NAME"]
     if purpose == "verify":
         link = _public_email_url("verify_email", token=_make_email_token(user, "verify"))
         context = {"user": user, "verification_url": link,
                    "expires_in": _duration_label(Config.EMAIL_VERIFY_MAX_AGE)}
-        subject, template, tag = ("Confirm your email for airplane.museum", "verify_email",
+        subject, template, tag = (f"Confirm your email for {site_name}", "verify_email",
                                   "email-verification")
     else:
         link = _public_email_url("reset_password", token=_make_email_token(user, "reset"))
         context = {"user": user, "reset_url": link,
                    "expires_in": _duration_label(Config.PASSWORD_RESET_MAX_AGE)}
-        subject, template, tag = ("Reset your airplane.museum password", "reset_password",
+        subject, template, tag = (f"Reset your {site_name} password", "reset_password",
                                   "password-reset")
     message_id = send_transactional_email(
         to_email=user.email, to_name=user.username, subject=subject,

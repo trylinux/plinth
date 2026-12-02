@@ -1,6 +1,6 @@
 Hello {{ user.username }},
 
-Confirm this address to finish creating your airplane.museum account:
+Confirm this address to finish creating your {{ config.SITE_NAME }} account:
 
 {{ verification_url }}
 

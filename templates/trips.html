@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Aircraft Trip Planner — airplane.museum{% endblock %}
+{% block title %}Aircraft Trip Planner — {{ config.SITE_NAME }}{% endblock %}
 {% block nav_trips %}active{% endblock %}
 {% block head %}{% set with_map = true %}{% include "_exploration_head.html" %}{% endblock %}
 {% block content %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Museum Map — airplane.museum{% endblock %}
+{% block title %}Museum Map — {{ config.SITE_NAME }}{% endblock %}
 {% block nav_map %}active{% endblock %}
 {% block head %}{% set with_map = true %}{% include "_exploration_head.html" %}{% endblock %}
 {% block content %}

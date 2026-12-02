@@ -18,6 +18,10 @@ database = airplane_museum_tracker
 secret_key = change-me-in-production
 results_per_page = 20
 log_dir = logs
+# Optional branding for the public site, management pages, and account emails.
+# site_name = airplane.museum
+# site_tagline = Where every preserved aircraft is.
+# site_description = An independent register of preserved aircraft, and where to go and see them.
 # Public https origin for links in account emails. Email stays off until
 # this, [email] brevo_api_key and [email] sender_email are all set.
 # public_base_url = https://airplane.museum
@@ -26,6 +30,7 @@ log_dir = logs
 # Brevo transactional email: sign-up confirmation and password reset.
 # brevo_api_key = xkeysib-...
 # sender_email = no-reply@airplane.museum
+# Omit sender_name to use the site name.
 # sender_name = airplane.museum
 # timeout = 8
 # verify_max_age = 86400

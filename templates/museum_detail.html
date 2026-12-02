@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% set place = [museum.city, museum.state_province, museum.country] | select | join(', ') %}
-{% block title %}{{ museum.name }}, {{ museum.city }} — airplane.museum{% endblock %}
+{% block title %}{{ museum.name }}, {{ museum.city }} — {{ config.SITE_NAME }}{% endblock %}
 
 {% block head %}
 {% if museum.latitude is not none and museum.longitude is not none %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endif %}

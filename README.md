@@ -42,6 +42,18 @@ Gunicorn. Secure session/remember cookies and security headers default to enable
 when debug is false. An explicit value in `web.config` overrides the matching
 environment variable.
 
+### Site branding
+
+Set `[app] site_name` in `web.config` or `SITE_NAME` in the environment to
+name your catalog. The public and management pages and the account emails
+use that name. The email sender display name also uses it by default and can
+be set separately with `[email] sender_name` or `EMAIL_SENDER_NAME`.
+
+Set `[app] site_tagline` (`SITE_TAGLINE`) to customize the home page heading
+and its browser title. Set `[app] site_description` (`SITE_DESCRIPTION`) to
+customize the footer description and home page metadata. Omit these settings
+to use the original `airplane.museum` branding and copy.
+
 ### First administrator on a fresh database
 
 Create an administrator without loading demonstration data:

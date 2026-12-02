@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set designation = aircraft.full_designation or aircraft.model %}
 {% set title_bits = [aircraft.manufacturer, designation, aircraft.model_name, aircraft.tail_number] | select | list %}
-{% block title %}{{ title_bits | join(' ') }}{% if aircraft.aircraft_name %} “{{ aircraft.aircraft_name }}”{% endif %} — airplane.museum{% endblock %}
+{% block title %}{{ title_bits | join(' ') }}{% if aircraft.aircraft_name %} “{{ aircraft.aircraft_name }}”{% endif %} — {{ config.SITE_NAME }}{% endblock %}
 
 {% block head %}
 {% if links and links[0].museum.latitude is not none and links[0].museum.longitude is not none %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endif %}

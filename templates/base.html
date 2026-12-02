@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#141B24">
-    <title>{% block title %}airplane.museum{% endblock %}</title>
+    <title>{% block title %}{{ config.SITE_NAME }}{% endblock %}</title>
 
     <link rel="preload" href="{{ url_for('static', filename='fonts/barlow-condensed-latin-600-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ url_for('static', filename='fonts/barlow-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -34,7 +34,13 @@
 
     <header class="masthead">
         <div class="masthead-inner">
-            <a href="/" class="wordmark" aria-label="airplane.museum home">airplane<span>.</span>museum</a>
+            <a href="/" class="wordmark" aria-label="{{ config.SITE_NAME }} home">
+                {%- if config.SITE_NAME == 'airplane.museum' -%}
+                    airplane<span>.</span>museum
+                {%- else -%}
+                    {{ config.SITE_NAME }}
+                {%- endif -%}
+            </a>
             <nav class="primary-nav" aria-label="Primary">
                 {{ navlink('/aircraft', 'Aircraft') }}
                 {{ navlink('/types', 'Types') }}
@@ -79,7 +85,7 @@
 
     <footer class="footer">
         <div class="footer-inner">
-            <span class="colophon"><b>airplane.museum</b> An independent register of preserved aircraft, and where to go and see them.</span>
+            <span class="colophon"><b>{{ config.SITE_NAME }}</b> {{ config.SITE_DESCRIPTION or 'An independent register of preserved aircraft, and where to go and see them.' }}</span>
             <a href="/near-me">Near me</a>
             <a href="/facts">Facts</a>
             <a href="/contributors">Contributors</a>
