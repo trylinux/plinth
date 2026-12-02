@@ -49,6 +49,7 @@ from models import (
     AircraftTemplate, AircraftTemplateAlias,
     AircraftType, AircraftTypeAlias, type_match_key, manufacturer_matches,
     Source, AircraftCitation, MuseumCitation,
+    DISPLAY_STATUSES, DISPLAY_STATUS_VIEWABLE as _DISPLAY_STATUS_VIEWABLE,
     join_designation, split_designations,
 )
 from geocoder import resolve_location
@@ -2329,8 +2330,7 @@ _MILITARY_CIVILIAN_VALUES = {"military", "civilian"}
 # at this museum right now?" The old `on_loan` value was ambiguous (it
 # meant opposite things depending on whose curator wrote the row) and is
 # no longer accepted. See migrate_display_status_drop_on_loan.sql.
-_DISPLAY_STATUS_VALUES = {"on_display", "in_storage", "under_restoration"}
-_DISPLAY_STATUS_VIEWABLE = "on_display"  # the one value visitors see filtered by
+_DISPLAY_STATUS_VALUES = set(DISPLAY_STATUSES)
 _REGION_VALUES = {
     "North America", "Europe", "Asia", "Asia-Pacific", "South America",
     "Oceania", "Africa", "Middle East",
@@ -5052,6 +5052,9 @@ register_exploration(app, api_auth_required, _get_effective_user, _increment_con
 
 from offline_catalog import register_offline
 register_offline(app)
+
+from catalog import register_catalog
+register_catalog(app, api_auth_required, _user_can_write_museum, _increment_contribution)
 
 if __name__ == "__main__":
     app.run(

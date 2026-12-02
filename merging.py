@@ -1,6 +1,6 @@
 """Transactional catalog merges. Callers commit once, or roll back on error."""
 from models import (db, Aircraft, AircraftAlias, AircraftMuseum, AircraftFact,
-                    AircraftHistoryEvent, Museum, UserMuseumAssignment)
+                    AircraftHistoryEvent, CatalogExhibit, Museum, UserMuseumAssignment)
 
 
 def _pair(model, keep_id, drop_id):
@@ -26,6 +26,13 @@ def _combine(left, right):
     return result
 
 
+def _combine_links(existing, link):
+    if existing.display_status != link.display_status:
+        raise ValueError('Exhibit statuses conflict; reconcile them before merging.')
+    existing.notes = _combine(existing.notes, link.notes)
+    db.session.delete(link)
+
+
 def _move_links(links, *, aircraft_id=None, museum_id=None):
     for link in links:
         target_aircraft = aircraft_id if aircraft_id is not None else link.aircraft_id
@@ -33,10 +40,7 @@ def _move_links(links, *, aircraft_id=None, museum_id=None):
         existing = AircraftMuseum.query.filter_by(
             aircraft_id=target_aircraft, museum_id=target_museum).first()
         if existing:
-            if existing.display_status != link.display_status:
-                raise ValueError('Exhibit statuses conflict; reconcile them before merging.')
-            existing.notes = _combine(existing.notes, link.notes)
-            db.session.delete(link)
+            _combine_links(existing, link)
         else:
             link.aircraft_id, link.museum_id = target_aircraft, target_museum
         db.session.flush()
@@ -72,6 +76,20 @@ def merge_aircraft(keep_id, drop_id):
     return keep
 
 
+def _move_object_exhibits(keep_id, drop_id):
+    links = (CatalogExhibit.query.filter(CatalogExhibit.museum_id.in_((keep_id, drop_id)))
+             .order_by(CatalogExhibit.id).with_for_update().all())
+    kept = {link.item_id: link for link in links if link.museum_id == keep_id}
+    for link in links:
+        if link.museum_id != drop_id:
+            continue
+        existing = kept.get(link.item_id)
+        if existing is None:
+            link.museum_id = keep_id
+        else:
+            _combine_links(existing, link)
+
+
 def merge_museums(keep_id, drop_id, expected_aircraft_ids):
     keep, drop = _pair(Museum, keep_id, drop_id)
     if (not isinstance(expected_aircraft_ids, list)
@@ -93,6 +111,7 @@ def merge_museums(keep_id, drop_id, expected_aircraft_ids):
     if keep.access_type != drop.access_type:
         raise ValueError('Museum access restrictions differ; reconcile them before merging.')
     _move_links(links, museum_id=keep_id)
+    _move_object_exhibits(keep_id, drop_id)
     assigned = {a.user_id for a in UserMuseumAssignment.query.filter_by(museum_id=keep_id)}
     for assignment in UserMuseumAssignment.query.filter_by(museum_id=drop_id).all():
         if assignment.user_id in assigned:

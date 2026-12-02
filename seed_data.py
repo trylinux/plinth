@@ -2,6 +2,7 @@
 
 from app import app
 from models import db, User, ApiKey, Museum, Aircraft, AircraftAlias, AircraftMuseum, ZipCode, UserMuseumAssignment, UserCountryAssignment
+from models import CatalogExhibit, CatalogItem
 
 MUSEUMS = [
     # ── North America ──
@@ -433,6 +434,8 @@ def seed():
         db.create_all()
 
         # Clear existing data (order matters for FK constraints)
+        CatalogExhibit.query.delete()
+        CatalogItem.query.delete()
         AircraftMuseum.query.delete()
         AircraftAlias.query.delete()
         Aircraft.query.delete()

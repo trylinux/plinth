@@ -322,6 +322,10 @@ class ApiKey(db.Model):
 # Domain models
 # ──────────────────────────────────────────────
 
+DISPLAY_STATUS_VIEWABLE = "on_display"
+DISPLAY_STATUSES = (DISPLAY_STATUS_VIEWABLE, "in_storage", "under_restoration")
+
+
 class Museum(db.Model):
     __tablename__ = "museums"
 
@@ -520,7 +524,7 @@ class AircraftMuseum(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     aircraft_id = db.Column(db.Integer, db.ForeignKey("aircraft.id", ondelete="CASCADE"), nullable=False)
     museum_id = db.Column(db.Integer, db.ForeignKey("museums.id", ondelete="CASCADE"), nullable=False)
-    display_status = db.Column(db.String(20), default="on_display")
+    display_status = db.Column(db.String(20), default=DISPLAY_STATUS_VIEWABLE)
     notes = db.Column(db.Text)
 
     aircraft = db.relationship("Aircraft", back_populates="museum_links")
@@ -536,6 +540,33 @@ class AircraftMuseum(db.Model):
             "aircraft": self.aircraft.to_dict(),
             "museum": self.museum.to_dict(),
         }
+
+
+class CatalogItem(db.Model):
+    """A catalog object whose source record is independent of the aircraft register."""
+    __tablename__ = "catalog_items"
+    __table_args__ = (db.CheckConstraint("category <> 'aircraft'", name="ck_catalog_items_category"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    category = db.Column(db.String(50), nullable=False, index=True)
+    name = db.Column(db.String(200), nullable=False)
+    creator = db.Column(db.String(200))
+    identifier = db.Column(db.String(100))
+    date_label = db.Column(db.String(100))
+    description = db.Column(db.Text)
+
+
+class CatalogExhibit(db.Model):
+    """The presence and display status of a catalog object at a museum."""
+    __tablename__ = "catalog_exhibits"
+    __table_args__ = (db.UniqueConstraint("item_id", "museum_id", name="uq_catalog_exhibits_item_museum"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    item_id = db.Column(db.Integer, db.ForeignKey("catalog_items.id", ondelete="CASCADE"), nullable=False)
+    museum_id = db.Column(db.Integer, db.ForeignKey("museums.id", ondelete="CASCADE"), nullable=False, index=True)
+    display_status = db.Column(db.Enum(*DISPLAY_STATUSES, name="ck_catalog_exhibits_status", create_constraint=True),
+                               nullable=False, server_default=DISPLAY_STATUS_VIEWABLE)
+    notes = db.Column(db.Text)
 
 
 class AircraftTemplate(db.Model):

@@ -1,7 +1,8 @@
-# Aircraft Finder
+# Plinth
 
-A Flask application for tracking historic aircraft at aviation museums worldwide,
-with searchable directories, museum collections, and proximity searches.
+Plinth is a Flask application for cataloging museum objects and the places that
+display them. It builds on the historic aircraft register, searchable directories,
+and trip planner from [AirplaneFinder](https://github.com/trylinux/AirplaneFinder).
 
 ## Requirements and setup
 
@@ -117,6 +118,7 @@ Also apply these upgrades when the corresponding tables/columns are absent:
 - `migrate_aircraft_types.sql`
 - `migrate_aircraft_types_scope.sql` (after aircraft types)
 - `migrate_aircraft_type_aliases.sql` (after aircraft types and scope)
+- `migrate_generalized_catalog.sql` (before deploying the mixed catalog API)
 
 Apply one with, for example:
 
@@ -270,7 +272,9 @@ index generated from the running application, plus field and query descriptions.
 | `/museums/nearby` | Typed `location`, optional `region`; limit 10 by default, maximum 50 |
 | `/museums/nearest` | `lat`/`lon` or `location`, optional `radius` in miles; limit 10 by default, maximum 50 |
 | `/nearest` | Required `aircraft` and `location`; optional `museum`; limit 5 by default, maximum 25 |
-| `/exhibits` | All exhibit links; optional `q`, `sort_by`, `sort_dir` |
+| `/exhibits` | Aircraft exhibit links; optional `q`, `sort_by`, `sort_dir` |
+| `/catalog/items`, `/catalog/items/{item_id}` | Mixed catalog of aircraft and other museum objects |
+| `/catalog/exhibits`, `/catalog/exhibits/{exhibit_id}` | Museum exhibit links for all catalog categories |
 | `/templates`, `/templates/{template_id}` | Aircraft templates; optional `q` on the list |
 | `/facts`, `/facts/random` | Facts, optional `aircraft_id`; list accepts `include_inactive=true` |
 | `/contributors`, `/stats`, `/docs` | Rankings, counts, API reference |
@@ -310,6 +314,53 @@ new clients should use `/api/v1/...`.
 - Treat a timed-out create or import as an unknown outcome. Check the catalog
   before retrying. Duplicate detection uses record identity when available, so
   a repeated request can create a second record when identity is unknown.
+
+### Cataloging other museum objects
+
+The `/api/v1/catalog` endpoints read the existing aircraft register alongside
+other objects. The original aircraft, aircraft exhibit, and museum endpoints
+retain their numeric IDs and response formats. The existing web and Android
+catalogs use those aircraft endpoints.
+
+On an existing database, apply `migrate_generalized_catalog.sql` before deploying
+the API. It creates two tables and can be run again if interrupted. Aircraft and
+their existing museum links are read directly from their original tables. If you
+roll back the app, retain the new tables to preserve the objects and their links.
+Use a catalog-aware version for museum merges once a museum has object links.
+
+1. `POST /api/v1/catalog/items` with a JSON object such as
+   `{"category":"locomotive","name":"City of York","identifier":"23065","date_label":"c. 1929"}`.
+   `category` is a lowercase slug such as `locomotive` or `decorative-art`, and
+   `aircraft` is reserved. `name` is required. `creator`, `identifier`,
+   `date_label`, and `description` are optional and can be `null`. An identifier
+   can hold an accession number, serial, or other catalog reference. It need
+   not be unique.
+2. `POST /api/v1/catalog/exhibits` with the returned item ID and an existing
+   numeric museum ID, for example `{"item_id":"object:42","museum_id":7}`.
+   An item can be linked to several museums, once per museum. `display_status`
+   defaults to `on_display` and also accepts `in_storage` and
+   `under_restoration`. `notes` is optional public text.
+
+Item and exhibit IDs are strings, with `aircraft:` and `object:` prefixes.
+Use the item ID with `/catalog/items/{item_id}` and the exhibit ID with
+`/catalog/exhibits/{exhibit_id}`. Aircraft item writes use `/aircraft/{id}`.
+Aircraft exhibit writes through either API update the same links.
+
+Both catalog lists are public and return `{results, total, page, pages}`. Use
+`page` and `per_page` (maximum 100) to paginate. Filter by `category` or use `q`
+to search names, creators, identifiers, and aircraft designations, model names,
+and aliases. Exhibit search also matches museum name and city. Filter the
+exhibit list by numeric `museum_id`, prefixed `item_id`, or `visible_only=true`
+for on-display links.
+Exhibit responses include the item and museum.
+
+`POST` and `PATCH` require `readwrite`. Managers can edit shared objects and
+write exhibit links at their assigned museums. `PATCH` edits item fields or
+an exhibit's `display_status` and `notes`. `DELETE` requires `admin`. Deleting
+an item removes its links. Deleting a museum removes its links and keeps the
+items. Museum merges move object links, combine notes on matching links, and
+reject conflicting display statuses. Check for an item after a timed-out
+create before retrying. The same item payload can create a second record.
 
 ## Museum fields
 
