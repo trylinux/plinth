@@ -19,9 +19,9 @@ secret_key = change-me-in-production
 results_per_page = 20
 log_dir = logs
 # Optional branding for the public site, management pages, and account emails.
-# site_name = airplane.museum
-# site_tagline = Where every preserved aircraft is.
-# site_description = An independent register of preserved aircraft, and where to go and see them.
+# site_name = Plinth
+# site_tagline = Discover museum collections
+# site_description = A guide to museum collections and exhibits.
 # Public https origin for links in account emails. Email stays off until
 # this, [email] brevo_api_key and [email] sender_email are all set.
 # public_base_url = https://airplane.museum

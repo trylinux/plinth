@@ -51,6 +51,7 @@ jobs:
     # audit may be skipped on manual dispatch; test must have passed.
     if: >-
       always()
+      && github.repository == 'trylinux/AirplaneFinder'
       && needs.test.result == 'success'
       && (needs.audit.result == 'success' || needs.audit.result == 'skipped')
       && github.ref == 'refs/heads/main'
